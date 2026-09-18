@@ -1,0 +1,168 @@
+---
+name: weekly-report
+description: Turn your own git commits from this week into a weekly work report — a copy-ready summary plus per-change detail (problem / change / background), accumulated into monthly and yearly notes. Use when the user asks for a weekly report, a weekly work summary, "what did I do this week", 주간 보고, or 주간 업무 정리.
+---
+
+A weekly **accomplishment report** built from the user's own commits. Output is markdown notes in a folder the user chooses (an Obsidian vault works best). Planning for next week is out of scope — the user writes that.
+
+Speak to the user in their language. Everything written into notes uses `config.language`.
+
+## Config
+
+`~/.config/weekly-report/config.json` (on Windows the same path under the user's home, e.g. via Git Bash `~`):
+
+```json
+{
+  "roots": ["~/work"],
+  "authors": ["Jane Doe", "jane@example.com"],
+  "outputDir": "~/Obsidian/Vault/Work Reports",
+  "language": "ko",
+  "projectNames": { "billing": "Billing Platform" },
+  "summaryExamples": [],
+  "rules": []
+}
+```
+
+- `roots` — folders to scan; every git repo up to 3 levels below is included. The **project** of a repo is its first folder under the root.
+- `authors` — `git log --author` patterns (name or email fragments) that identify the user. One person often has several identities.
+- `projectNames` — display name per project folder; unmapped folders use the folder name as is.
+- `summaryExamples` — real summary lines the user wrote; the **style reference** for summary lines.
+- `rules` — preferences learned from the user's corrections. They override defaults in this file.
+
+## 0. Setup — only when the config is missing or incomplete
+
+Ask these one at a time, then write the config:
+
+1. **Roots** — "Which folder(s) hold the repos you work in?"
+2. **Authors** — run `collect.sh --list-authors --root <each root>`. Propose every identity that matches the git config name or email (same name, same email, same email local part, GitHub noreply of the same user) and ask the user to confirm or add. Never include identities that belong to other people.
+3. **Output folder** — recommend a folder inside an Obsidian vault (links between notes then work); otherwise any folder, default `~/weekly-reports`.
+
+Set `language` from the conversation language. Leave `projectNames`, `summaryExamples` and `rules` empty — step 7 fills them.
+
+**Done when** the config exists with non-empty `roots`, `authors` and `outputDir`.
+
+## 1. Period
+
+Default: Monday of the current week through today. The user may pass a range ("last week", "9/7~9/11"). Compute both dates yourself as `YYYY-MM-DD`.
+
+**Owning week:** a week that spans two months or years belongs to the month and year of its **Thursday** (where most of its weekdays are). Use this one rule for folders, monthly and yearly notes.
+
+## 2. Collect
+
+```bash
+<skill dir>/collect.sh --since <from> --until <to> --root <root> [--root ...] --author <pattern> [--author ...]
+```
+
+It fetches every repo, then prints the user's non-merge commits grouped by `=== project / repo`, each with subject, body and diff size. It never touches working trees.
+
+**Done when** you can place every printed commit in step 3. Remember any `!! FETCH FAILED` and `[unpushed]` lines for the final message.
+
+## 3. Group commits into changes
+
+One **change** per item, not one commit per item.
+
+- A single change committed separately per repo (backend + web + app) is one item. Follow-up commits that adapt another repo to it are absorbed into it.
+- Different bugs or features stay separate even in the same area (three token-handling bugs → three items).
+- Chore commits (release builds, binary/APK swaps, version bumps) stay out of the summary; mention them in the detail in one line.
+- Reasons come from commit bodies. If a body is missing or thin, read the diff (`git -C <repo> show <hash>`) and mark the sentence **(inferred)** in the report language (e.g. `(추정)`). Never invent a reason.
+- Only the configured authors' commits. Never include teammates' work.
+
+**Done when** every commit belongs to exactly one item (chores included).
+
+## 4. Ask once about non-commit work
+
+Field work, tests, reviews and meetings leave no commits but are often a large part of the week. Show the draft summary and ask **once**: "Anything you did this week that isn't in commits? Rough notes are fine (or skip)." Rewrite answers in summary style under the right project; ask back only if the project is unclear.
+
+## 5. Weekly note
+
+Write to `<outputDir>/<year folder>/<weekly file>`. Create folders as needed. If the weekly file already exists, confirm before overwriting — the user may have edited it.
+
+| language | year folder | weekly file | monthly file | yearly file |
+|---|---|---|---|---|
+| `ko` | `2026년` | `주간 작업 보고서 (2026-09-14 ~ 2026-09-18).md` | `2026년 9월 업무 정리.md` | `2026년 업무 정리.md` |
+| `en` | `2026` | `Weekly Report (2026-09-14 ~ 2026-09-18).md` | `2026-09 Monthly Summary.md` | `2026 Yearly Summary.md` |
+
+For other languages, translate the English names naturally and keep the date formats. File names must stay unique across years because links resolve by file name.
+
+Structure (headings in the report language; for `ko` use exactly: `실적 요약`, `## 9월 14일 (월)`, `**문제**`, `**조치**`, `**함께 수정한 버그**`, `**배경**`, `커밋 외 업무`, `(추정)`):
+
+````markdown
+# Summary
+
+```text
+Billing Platform
+- Fixed invoices failing for customers in other time zones
+- Added bulk refund with partial-failure report
+
+Mobile App
+- Fixed push notifications stopping after auto-login
+- Completed on-site device installation and data transmission test
+```
+
+# Billing Platform
+
+## Mon, Sep 14
+
+### 1. Fixed invoices failing for customers in other time zones
+
+`billing-api a1b2c3d` · `billing-web e4f5a6b`
+
+**Problem**
+- ...
+
+**Change**
+- ...
+
+**Also fixed**
+- ...
+
+**Background**: ...
+
+---
+
+### 2. ...
+
+## Non-commit work
+
+- Completed on-site device installation and data transmission test
+````
+
+**Summary rules:**
+- Inside a `text` code block so it can be copied as is (Obsidian shows a copy button).
+- One change per line, a short outcome phrase ("Fixed …", "Added …", "Completed …"; in Korean `~ 수정` / `~ 추가` / `~ 완료`), no trailing period, no code identifiers.
+- If `summaryExamples` exist, match their wording, length and tone over these defaults.
+
+**Detail rules:**
+- Project → day → item (`### N.`, numbered per day). A change spanning days sits under its first commit's day.
+- Only the blocks that apply (Problem / Change / Also fixed / Background). Small changes get one or two bullets.
+- Hashes as 7 chars with the repo name.
+- Non-commit work goes last in each project, under its own heading.
+- Projects ordered by number of commits, display names from `projectNames`.
+
+**Done when** every summary line maps to a detail item or non-commit entry, and every hash from step 2 appears in the note.
+
+## 6. Monthly and yearly notes
+
+**Monthly** (create if missing): append a block; if a block for the same week already exists, replace it instead.
+
+````markdown
+## 9/14 ~ 9/18 · [[Weekly Report (2026-09-14 ~ 2026-09-18)]]
+
+```text
+(the weekly summary block, verbatim)
+```
+````
+
+**Yearly** (create if missing, with the file name as its title): only a list of monthly links in month order, e.g. `- [[2026-09 Monthly Summary]]`; add this month's link if missing. Summary blocks live only in monthly notes.
+
+Links use the bare file name without folders or `.md`.
+
+**Done when** weekly → monthly → yearly are linked in one chain.
+
+## 7. Calibrate
+
+On the first run, and whenever the user corrects the report, ask once: "Want project names or summary lines to read like your usual reports? Tell me and I'll remember." Save what they say to `projectNames`, `summaryExamples` (the corrected lines verbatim) or `rules` (anything else), and apply it to this report too.
+
+## 8. Finish
+
+Keep the chat message short: paths of notes written, the summary block, and — if any — FETCH FAILED repos, unpushed commits, and items marked inferred. Don't repeat the detail in chat.
