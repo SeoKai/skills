@@ -35,7 +35,7 @@ Ask your agent for a *weekly report* (in Claude Code you can also type `/weekly-
 2. Your commit identities. It suggests them from `git config` and your repos' history; you just confirm
 3. Where to save the notes
 
-After the first report it asks whether project names or sentences should read like your usual reports, and remembers your answer.
+With the first draft it also asks whether project names or sentences should read like your usual reports (you can paste a few past lines). Your answer, and any later correction, is remembered for next week.
 
 Settings live in `~/.config/weekly-report/config.json`, shared by every agent. See [SKILL.md](skills/weekly-report/SKILL.md#config) for the fields.
 

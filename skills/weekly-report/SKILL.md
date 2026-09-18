@@ -34,7 +34,7 @@ Speak to the user in their language. Everything written into notes uses `config.
 Ask these one at a time, then write the config:
 
 1. **Roots** — "Which folder(s) hold the repos you work in?"
-2. **Authors** — run `collect.sh --list-authors --root <each root>`. Propose every identity that matches the git config name or email (same name, same email, same email local part, GitHub noreply of the same user) and ask the user to confirm or add. Never include identities that belong to other people.
+2. **Authors** — run `collect.sh --list-authors --root <each root>`. Propose every identity that matches the git config name or email (same name, same email, email local part equal to the name, GitHub noreply of the same user); list doubtful ones separately and ask the user to confirm or add. Never include identities that belong to other people. Store full email addresses as patterns — names can match other people.
 3. **Output folder** — recommend a folder inside an Obsidian vault (links between notes then work); otherwise any folder, default `~/weekly-reports`.
 
 Set `language` from the conversation language. Leave `projectNames`, `summaryExamples` and `rules` empty — step 7 fills them.
@@ -62,16 +62,18 @@ It fetches every repo, then prints the user's non-merge commits grouped by `=== 
 One **change** per item, not one commit per item.
 
 - A single change committed separately per repo (backend + web + app) is one item. Follow-up commits that adapt another repo to it are absorbed into it.
-- Different bugs or features stay separate even in the same area (three token-handling bugs → three items).
-- Chore commits (release builds, binary/APK swaps, version bumps) stay out of the summary; mention them in the detail in one line.
-- Reasons come from commit bodies. If a body is missing or thin, read the diff (`git -C <repo> show <hash>`) and mark the sentence **(inferred)** in the report language (e.g. `(추정)`). Never invent a reason.
+- Commits decide the split. Several fixes inside one commit (or one cross-repo commit set) are one item: the main fix names it, the others go under **Also fixed**. Fixes committed separately stay separate items, even in the same area (three token bugs in three commits → three items).
+- Chore commits (release builds, binary/APK swaps, version bumps) stay out of the summary. In the detail, a project's chores together get one short item (`### N.` title + a single bullet) under the day of the last one.
+- Reasons come from commit bodies. If a body is missing or thin, read the diff (`git -C <repo> show <hash>`) and mark the sentence **(inferred)** in the report language (e.g. `(추정)`). If the diff doesn't suggest a reason either, write only what changed. Never invent a reason.
 - Only the configured authors' commits. Never include teammates' work.
 
 **Done when** every commit belongs to exactly one item (chores included).
 
-## 4. Ask once about non-commit work
+## 4. Review the draft with the user
 
-Field work, tests, reviews and meetings leave no commits but are often a large part of the week. Show the draft summary and ask **once**: "Anything you did this week that isn't in commits? Rough notes are fine (or skip)." Rewrite answers in summary style under the right project; ask back only if the project is unclear.
+Field work, tests, reviews and meetings leave no commits but are often a large part of the week. Show the draft summary block in chat and ask **once**: "Anything you did this week that isn't in commits? Rough notes are fine (or skip)." Rewrite answers in summary style under the right project; ask back only if the project is unclear.
+
+On the **first run** (the run where step 0 created the config), add to the same message: "Want project names or summary lines to read like your usual reports? Tell me, or paste a few lines you've written before, and I'll remember." Apply whatever they say (step 7) before writing any note.
 
 ## 5. Weekly note
 
@@ -84,7 +86,7 @@ Write to `<outputDir>/<year folder>/<weekly file>`. Create folders as needed. If
 
 For other languages, translate the English names naturally and keep the date formats. File names must stay unique across years because links resolve by file name.
 
-Structure (headings in the report language; for `ko` use exactly: `실적 요약`, `## 9월 14일 (월)`, `**문제**`, `**조치**`, `**함께 수정한 버그**`, `**배경**`, `커밋 외 업무`, `(추정)`):
+Structure (headings in the report language; for `ko` use these unless `rules` say otherwise: `실적 요약`, `## 9월 14일 (월)`, `**문제**`, `**조치**`, `**함께 수정한 버그**`, `**배경**`, `커밋 외 업무`, `(추정)`):
 
 ````markdown
 # Summary
@@ -131,17 +133,20 @@ Mobile App
 - Inside a `text` code block so it can be copied as is (Obsidian shows a copy button).
 - One change per line, a short outcome phrase ("Fixed …", "Added …", "Completed …"; in Korean `~ 수정` / `~ 추가` / `~ 완료`), no trailing period, no code identifiers.
 - If `summaryExamples` exist, match their wording, length and tone over these defaults.
+- Lines follow the detail order (project, day, item), with non-commit work last in each project. Each detail item's `###` title is the same text as its summary line.
 
 **Detail rules:**
 - Project → day → item (`### N.`, numbered per day). A change spanning days sits under its first commit's day.
 - Only the blocks that apply (Problem / Change / Also fixed / Background). Small changes get one or two bullets.
 - Hashes as 7 chars with the repo name.
 - Non-commit work goes last in each project, under its own heading.
-- Projects ordered by number of commits, display names from `projectNames`.
+- Projects ordered by number of commits (chores included), display names from `projectNames`.
 
 **Done when** every summary line maps to a detail item or non-commit entry, and every hash from step 2 appears in the note.
 
 ## 6. Monthly and yearly notes
+
+Both live in the same year folder as the weekly note. When creating either, start it with the file name as a `#` title.
 
 **Monthly** (create if missing): append a block; if a block for the same week already exists, replace it instead.
 
@@ -153,15 +158,15 @@ Mobile App
 ```
 ````
 
-**Yearly** (create if missing, with the file name as its title): only a list of monthly links in month order, e.g. `- [[2026-09 Monthly Summary]]`; add this month's link if missing. Summary blocks live only in monthly notes.
+**Yearly** (create if missing): only a list of monthly links in month order, e.g. `- [[2026-09 Monthly Summary]]`; add this month's link if missing. Summary blocks live only in monthly notes.
 
 Links use the bare file name without folders or `.md`.
 
-**Done when** weekly → monthly → yearly are linked in one chain.
+**Done when** the yearly note links this month's note and the monthly note links this week's note.
 
-## 7. Calibrate
+## 7. Remember corrections
 
-On the first run, and whenever the user corrects the report, ask once: "Want project names or summary lines to read like your usual reports? Tell me and I'll remember." Save what they say to `projectNames`, `summaryExamples` (the corrected lines verbatim) or `rules` (anything else), and apply it to this report too.
+Whenever the user corrects the report — in answer to step 4, or after the notes are written — save it to the config so next week starts right: `projectNames`, `summaryExamples` (corrected or pasted lines verbatim) or `rules` (anything else). Apply it to this report too, rewriting notes already written.
 
 ## 8. Finish
 
