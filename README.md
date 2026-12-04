@@ -28,7 +28,7 @@ Every Friday, "what did I do this week?" takes a while to piece together from me
 
 ### Usage
 
-Ask your agent for a *weekly report* (in Claude Code you can also type `/weekly-report`). You can pass a range such as "last week" or "9/7~9/11". The default is Monday of this week through today.
+Ask your agent for a *weekly report* (or type `/weekly-report` in Claude Code, `$weekly-report` in Codex). You can pass a range such as "last week" or "9/7~9/11". The default is Monday of this week through today.
 
 **First run:** the skill asks three things:
 1. The folders that hold your repos
@@ -39,13 +39,23 @@ With the first draft it also asks whether project names or sentences should read
 
 Settings live in `~/.config/weekly-report/config.json`, shared by every agent. See [SKILL.md](skills/weekly-report/SKILL.md#config) for the fields.
 
+### Connected service (optional)
+
+If your team's weekly-report service issues personal tokens, run the setup command it shows (it writes `~/.config/weekly-report/service`). The skill then also:
+
+- reads your Claude Code and Codex session records from the same folders: only your requests and how each task ended — no commands, command output or file contents
+- proposes next week's plan from evidence (undone plans, leftovers, unpushed work) for you to pick
+- shows the final text and saves it to your report only when you say so, never overwriting what is already there
+
+The token is read only by a small script, so it never appears in the chat.
+
 ### Obsidian recommended
 
 The notes are plain markdown and work in any folder. Inside an [Obsidian](https://obsidian.md) vault, the `[[links]]` between weekly, monthly and yearly notes become clickable, and backlinks show up automatically.
 
 ### Requirements
 
-- `git` and `bash` (on Windows, Git Bash, which comes with Git for Windows)
+- `git` and Node 18+ (any shell, including PowerShell on Windows)
 - Repos with a remote are fetched (`git fetch`) before reading. Working trees are never modified
 
 ### Privacy
