@@ -150,9 +150,13 @@ Mobile App
 
 **Summary rules:**
 - Inside a `text` code block so it can be copied as is (Obsidian shows a copy button).
-- One change per line, a short outcome phrase ("Fixed …", "Added …", "Completed …"; in Korean `~ 수정` / `~ 추가` / `~ 완료`), no trailing period, no code identifiers.
+- Short outcome phrases ("Fixed …", "Added …", "Completed …"; in Korean `~ 수정` / `~ 추가` / `~ 완료`), no trailing period, no code identifiers.
+- The summary is shorter than the detail: **one line per feature area**, aiming for no more than about 11 lines per project. Merge related changes in the same area into one line. Never pad or force unrelated work together to hit a number — a quiet week stays short.
+- Name new features in their line ("Added bulk refund and invoice export"), not "improved several things".
+- Gather bug fixes into one or two lines per project that say which areas were fixed; a major fix may keep its own line.
 - If `summaryExamples` exist, match their wording, length and tone over these defaults.
-- Lines follow the detail order (project, day, item), with non-commit work last in each project. Each detail item's `###` title is the same text as its summary line.
+- Projects follow the detail order; within a project, new features first, then improvements, bug fixes, and non-commit work last.
+- Detail items are not merged: each keeps its own `###` title, written in the same phrase style.
 
 **Detail rules:**
 - Project → day → item (`### N.`, numbered per day). A change spanning days sits under its first commit's day.
@@ -161,7 +165,7 @@ Mobile App
 - Non-commit work goes last in each project, under its own heading.
 - Projects ordered by number of commits (chores included), display names from `projectNames`.
 
-**Done when** every summary line maps to a detail item or non-commit entry, and every hash from step 2 appears in the note.
+**Done when** every detail item and non-commit entry (chores aside) is covered by a summary line, every summary line is backed by at least one of them, and every hash from step 2 appears in the note.
 
 ## 6. Monthly and yearly notes
 
