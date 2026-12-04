@@ -14,6 +14,12 @@ Agent skills by [SeoKai](https://github.com/SeoKai). They follow the open Agent 
 npx skills add SeoKai/skills
 ```
 
+To install without questions, for all projects, into Claude Code and Codex (needs Node 22.20+ for the installer):
+
+```bash
+npx -y skills add SeoKai/skills --skill weekly-report -g -a claude-code codex -y
+```
+
 The installer lets you pick skills and links them into every agent it finds on your machine. To install by hand, copy `skills/weekly-report/` into your agent's skills folder (for Claude Code: `~/.claude/skills/`).
 
 ## weekly-report

@@ -14,6 +14,12 @@
 npx skills add SeoKai/skills
 ```
 
+묻지 않고 PC 전체에서 쓰도록 Claude Code와 Codex에 설치하려면(설치 도구는 Node 22.20 이상 필요):
+
+```bash
+npx -y skills add SeoKai/skills --skill weekly-report -g -a claude-code codex -y
+```
+
 설치 도구에서 원하는 스킬을 고르면, PC에 있는 에이전트마다 자동으로 연결됩니다. 직접 설치하려면 `skills/weekly-report/` 폴더를 에이전트의 스킬 폴더(Claude Code는 `~/.claude/skills/`)에 복사하면 됩니다.
 
 ## weekly-report
