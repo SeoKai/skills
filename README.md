@@ -47,7 +47,7 @@ Settings live in `~/.config/weekly-report/config.json`, shared by every agent. S
 
 ### Connected service (optional)
 
-If your team's weekly-report service issues personal tokens, run the setup command it shows (it writes `~/.config/weekly-report/service`). The skill then also:
+If your team runs a weekly-report service, ask your agent to connect to its address. The skill opens an approval page in your browser; check the confirmation code and approve, and the token goes into `~/.config/weekly-report/service` without passing through the chat. The skill then also:
 
 - reads your Claude Code and Codex session records from the same folders: only your requests and how each task ended — no commands, command output or file contents
 - proposes next week's plan from evidence (undone plans, leftovers, unpushed work) for you to pick

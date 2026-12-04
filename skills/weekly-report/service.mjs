@@ -51,7 +51,7 @@ async function call(method, url, body) {
     fail(`cannot reach the service (${error.cause?.code ?? error.message})`, 1)
   }
   const text = await response.text()
-  if (response.status === 401) fail("the token is invalid or expired — issue a new one in the service", 1)
+  if (response.status === 401) fail("the token is invalid or expired — reconnect with connect.mjs", 1)
   if (response.status === 409) fail("CONFLICT: the cell changed since it was read — run get again", 3)
   if (!response.ok) fail(`request failed (${response.status}): ${text.slice(0, 300)}`, 1)
   console.log(JSON.stringify(JSON.parse(text), null, 2))

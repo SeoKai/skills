@@ -35,7 +35,15 @@ Speak to the user in their language. Everything written into notes uses `config.
 
 ## Connected service (optional)
 
-A service is connected when `~/.config/weekly-report/service` exists. The user creates it with the command the service shows when it issues their personal token. The file holds the token: **never open, print or edit it**, and never ask the user to paste a token into the chat. Only `service.mjs` reads it. Without the file, skip everything marked *(connected)* — the rest of this skill is unchanged.
+A service is connected when `~/.config/weekly-report/service` exists. The file holds the token: **never open, print or edit it**, and never ask the user to paste a token into the chat. Only `service.mjs` reads it. Without the file, skip everything marked *(connected)* — the rest of this skill is unchanged.
+
+**Connecting** — when the user asks to connect to a service address (or `service.mjs` says the token is invalid or expired and the user wants to reconnect):
+
+```bash
+node <skill dir>/connect.mjs --url <service address>
+```
+
+It opens the service's approval page in the browser and prints a confirmation code. Tell the user to check the code on the page matches and press approve (signing in first if asked). Exit 4 means still waiting: run `node <skill dir>/connect.mjs --resume` again, up to the 10-minute limit. On `CONNECTED`, tell the user it's done and that a newly installed skill may need a new agent session before `/weekly-report` (Codex: `$weekly-report`) appears. If it says `DENIED` or `EXPIRED`, start again only if the user wants to. The token goes straight into the file; it is never printed. If `node` is missing, ask the user to install Node.js LTS first.
 
 ## 0. Setup — only when the config is missing or incomplete
 
